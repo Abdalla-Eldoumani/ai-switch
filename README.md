@@ -15,8 +15,13 @@ It shows the command before it runs it. With `--dry-run` it stops there, so that
 You need Node 20 or newer.
 
 ```bash
-npm install -g ai-switch
+git clone https://github.com/Abdalla-Eldoumani/ai-switch.git
+cd ai-switch
+npm install
+npm link
 ```
+
+`npm link` puts `ai` on your PATH. The version on npm is older, and it installs the wrong packages for Qwen and Amp.
 
 ## Use
 
@@ -61,16 +66,6 @@ It installs a package when you pick one from its list, and it starts programs as
 The packages and flags are fixed in [src/core.ts](src/core.ts). The folder you're in can't add to them or pick between them. A `.ai-switch.json` that came with a cloned repo is ignored, with a line that says so, and a program in that folder is never started, even if it's called `claude`.
 
 `npm test` asks npm, PyPI and Homebrew who owns each package, and fails if it isn't the company or project in the table.
-
-## From source
-
-```bash
-git clone https://github.com/Abdalla-Eldoumani/ai-switch.git
-cd ai-switch
-npm install
-npm test
-npm link
-```
 
 ## What it doesn't do yet
 
