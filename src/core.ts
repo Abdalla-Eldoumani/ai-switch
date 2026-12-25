@@ -26,7 +26,7 @@ export const TOOLS: Record<
     pretty: "OpenAI Codex CLI",
     installers: [
       { label: "npm", cmd: "npm install -g @openai/codex" },
-      { label: "brew", cmd: "brew install codex", platforms: ["darwin"] },
+      { label: "brew", cmd: "brew install --cask codex", platforms: ["darwin"] },
     ],
     yoloFlags: ["--yolo", "--dangerously-bypass-approvals-and-sandbox"],
   },
@@ -48,9 +48,8 @@ export const TOOLS: Record<
     pretty: "Google Gemini CLI",
     installers: [
       { label: "npm", cmd: "npm install -g @google/gemini-cli" },
-      { label: "brew", cmd: "brew install gemini-cli", platforms: ["darwin"] },
     ],
-    yoloFlags: ["--yolomode", "--yolo"],
+    yoloFlags: ["--yolo"],
   },
   aider: {
     bin: "aider",
@@ -59,10 +58,11 @@ export const TOOLS: Record<
       { label: "pip", cmd: "pip install aider-chat" },
       { label: "brew", cmd: "brew install aider", platforms: ["darwin"] },
     ],
+    yoloFlags: ["--yes-always"],
   },
   amp: {
     bin: "amp",
-    pretty: "Sourcegraph Amp",
+    pretty: "Amp",
     installers: [
       { label: "npm", cmd: "npm install -g @ampcode/cli" },
     ],
@@ -174,8 +174,8 @@ function ensureStringArray(value: unknown): string[] | undefined {
     : undefined;
 }
 
-export function loadConfig(cwd: string, logger?: LoggerLike): AiSwitchConfig {
-  const configPath = path.join(cwd, CONFIG_FILENAME);
+export function loadConfig(dir: string, logger?: LoggerLike): AiSwitchConfig {
+  const configPath = path.join(dir, CONFIG_FILENAME);
   if (!fs.existsSync(configPath)) return {};
 
   try {
@@ -215,7 +215,7 @@ const SAFE_CHARS = /^[A-Za-z0-9._@%+=:,\/-]+$/;
 function quoteArg(arg: string): string {
   if (arg === "") return "''";
   if (SAFE_CHARS.test(arg)) return arg;
-  return `'${arg.replace(/'/g, "'\''")}'`;
+  return `'${arg.replace(/'/g, "'\\''")}'`;
 }
 
 export function formatShellCommand(command: string, args: string[]): string {
