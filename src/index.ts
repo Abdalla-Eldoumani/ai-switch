@@ -230,7 +230,7 @@ async function runUseCommand(toolInput: string | undefined, dryRun: boolean) {
 
 async function runYoloCommand(toolInput: string, dryRun: boolean) {
   const config = readConfig();
-  const toolKey = requireToolKey(normalizeToolKey(toolInput));
+  const toolKey = requireToolKey(resolveToolFromInput(toolInput, config));
 
   const ready = await ensureInstalled(toolKey, dryRun);
   if (!ready) {
