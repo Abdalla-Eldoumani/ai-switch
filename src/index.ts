@@ -118,7 +118,11 @@ interface LaunchOptions {
 async function launch(toolKey: ToolKey, options: LaunchOptions) {
   const tool = getToolDefinition(toolKey);
   const passthrough = passthroughArgs(options.argv);
-  const defaultFlags = options.config.defaultFlags ?? [];
+  // The flags in the settings are written for the default tool.
+  const defaultFlags =
+    toolKey === options.config.defaultTool
+      ? (options.config.defaultFlags ?? [])
+      : [];
   const yoloFlag = options.yolo ? selectYoloFlag(tool) : undefined;
 
   if (options.yolo) {
