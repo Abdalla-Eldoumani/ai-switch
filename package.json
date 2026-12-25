@@ -1,15 +1,37 @@
 {
   "name": "ai-switch",
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "description": "One command to start Codex, Claude Code, Gemini, Aider, Amp or Qwen, and to install the one you're missing.",
+  "license": "MIT",
+  "author": "Abdalla Eldoumani",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abdalla-Eldoumani/ai-switch.git"
+  },
+  "homepage": "https://github.com/Abdalla-Eldoumani/ai-switch#readme",
+  "bugs": "https://github.com/Abdalla-Eldoumani/ai-switch/issues",
+  "keywords": [
+    "cli",
+    "coding-agent",
+    "launcher"
+  ],
   "type": "module",
   "bin": {
-    "ai": "./dist/src/index.js"
+    "ai": "dist/src/index.js"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "engines": {
+    "node": ">=20"
   },
   "scripts": {
     "build": "tsc -p .",
     "dev": "tsc -w",
-    "test": "vitest run",
-    "typecheck": "tsc -p . --noEmit"
+    "pretest": "npm run build",
+    "test": "vitest run --dir test",
+    "typecheck": "tsc -p . --noEmit",
+    "prepublishOnly": "npm test"
   },
   "dependencies": {
     "chalk": "^5.3.0",
@@ -22,6 +44,6 @@
   "devDependencies": {
     "@types/node": "^22.7.0",
     "typescript": "^5.6.2",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   }
 }
