@@ -240,6 +240,10 @@ async function runYoloCommand(toolInput: string, dryRun: boolean) {
 
   await launch(toolKey, { dryRun, yolo: true, config, argv: process.argv });
 }
+
+const ARGS_HINT =
+  "Arguments for the tool itself go after --, like this: ai use codex -- --help";
+
 const program = new Command();
 program
   .name("ai")
@@ -251,7 +255,8 @@ program
 
 const useCommand = new Command("use")
   .argument("[tool]", "tool name or alias (cc, cx, gm, ad, am, qw)")
-  .allowExcessArguments(true)
+  .allowExcessArguments(false)
+  .showHelpAfterError(ARGS_HINT)
   .description("Launch a coding agent in the current directory")
   .action(async (toolInput?: string) => {
     const dryRun = Boolean(program.opts<{ dryRun?: boolean }>().dryRun);
@@ -260,7 +265,8 @@ const useCommand = new Command("use")
 
 const yoloCommand = new Command("yolo")
   .argument("<tool>", "tool name or alias (cc, cx, gm, ad, am, qw)")
-  .allowExcessArguments(true)
+  .allowExcessArguments(false)
+  .showHelpAfterError(ARGS_HINT)
   .description("Launch with the tool's documented skip-approvals flag")
   .action(async (toolInput: string) => {
     const dryRun = Boolean(program.opts<{ dryRun?: boolean }>().dryRun);
@@ -288,4 +294,6 @@ program
     }
   });
 
-program.parseAsync(process.argv);
+// Everything after -- belongs to the tool, so commander never sees it.
+const dash = process.argv.indexOf("--");
+program.parseAsync(dash < 0 ? process.argv : process.argv.slice(0, dash));
