@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+import os from "node:os";
+import path from "node:path";
 import { Command } from "commander";
 import inquirer from "inquirer";
 import which from "which";
-import { execa, execaCommand } from "execa";
+import { execa } from "execa";
 import ora from "ora";
 import chalk from "chalk";
-import os from "node:os";
 import {
   ALIASES,
   TOOLS,
@@ -21,13 +22,20 @@ import {
   selectYoloFlag,
 } from "./core.js";
 
-async function isInstalled(bin: string): Promise<boolean> {
-  try {
-    await which(bin);
-    return true;
-  } catch {
-    return false;
-  }
+// Windows looks in the current folder before PATH, so a cloned project could
+// bring its own "claude.cmd". Nothing found through the current folder counts.
+async function findOnPath(bin: string): Promise<string | undefined> {
+  const found = await which(bin, { all: true, nothrow: true });
+  return found?.find(
+    (file: string) =>
+      path.isAbsolute(file) && path.dirname(file) !== process.cwd(),
+  );
+}
+
+async function run(bin: string, args: string[], cwd?: string) {
+  const file = await findOnPath(bin);
+  if (!file) throw new Error(`${bin} is not on your PATH`);
+  return execa(file, args, { stdio: "inherit", reject: false, cwd });
 }
 
 async function ensureInstalled(
@@ -35,7 +43,7 @@ async function ensureInstalled(
   dryRun: boolean,
 ): Promise<boolean> {
   const tool = getToolDefinition(toolKey);
-  if (await isInstalled(tool.bin)) {
+  if (await findOnPath(tool.bin)) {
     return true;
   }
 
@@ -69,8 +77,11 @@ async function ensureInstalled(
 
   console.log(chalk.cyanBright(`> ${install}`));
   const spinner = ora(`Installing ${tool.pretty}…`).start();
+  const [command, ...args] = install.split(" ");
   try {
-    await execaCommand(install, { stdio: "inherit", shell: true });
+    // From the home folder, so nothing in the project decides what gets installed.
+    const result = await run(command, args, os.homedir());
+    if (result.failed) throw new Error(result.shortMessage);
     spinner.succeed(`${tool.pretty} installed.`);
     return true;
   } catch (error) {
@@ -122,12 +133,9 @@ async function launch(toolKey: ToolKey, options: LaunchOptions) {
   }
 
   try {
-    const result = await execa(tool.bin, args, {
-      stdio: "inherit",
-      shell: os.platform() === "win32",
-      reject: false,
-    });
-    process.exit(result.exitCode ?? 0);
+    const result = await run(tool.bin, args);
+    if (result.exitCode === undefined) throw new Error(result.shortMessage);
+    process.exit(result.exitCode);
   } catch (error) {
     console.error(
       chalk.red(`Failed to launch ${tool.pretty}: ${(error as Error).message}`),
@@ -247,7 +255,7 @@ program
   .action(async () => {
     for (const key of Object.keys(TOOLS) as ToolKey[]) {
       const tool = getToolDefinition(key);
-      const ok = await isInstalled(tool.bin);
+      const ok = Boolean(await findOnPath(tool.bin));
       const mark = ok ? chalk.green("✔") : chalk.yellow("✖");
       const aliases = getAliasesForTool(key);
       const aliasHint = aliases.length
