@@ -30,6 +30,7 @@
     "dev": "tsc -w",
     "pretest": "npm run build",
     "test": "vitest run --dir test",
+    "prepare": "npm run build",
     "typecheck": "tsc -p . --noEmit",
     "prepublishOnly": "npm test"
   },
