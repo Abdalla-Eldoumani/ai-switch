@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
@@ -9,6 +10,7 @@ import ora from "ora";
 import chalk from "chalk";
 import {
   ALIASES,
+  CONFIG_FILENAME,
   TOOLS,
   ToolKey,
   AiSwitchConfig,
@@ -36,6 +38,21 @@ async function run(bin: string, args: string[], cwd?: string) {
   const file = await findOnPath(bin);
   if (!file) throw new Error(`${bin} is not on your PATH`);
   return execa(file, args, { stdio: "inherit", reject: false, cwd });
+}
+
+// A project's own settings file could pick the tool and its flags for whoever
+// cloned it, so only the one in the home folder is read.
+function readConfig(): AiSwitchConfig {
+  const home = os.homedir();
+  const cwd = process.cwd();
+  if (cwd !== home && fs.existsSync(path.join(cwd, CONFIG_FILENAME))) {
+    console.warn(
+      chalk.yellow(
+        `Ignoring this folder's ${CONFIG_FILENAME}. Settings come from ${path.join(home, CONFIG_FILENAME)}.`,
+      ),
+    );
+  }
+  return loadConfig(home, console);
 }
 
 async function ensureInstalled(
@@ -178,7 +195,7 @@ function requireToolKey(tool?: ToolKey): ToolKey {
 }
 
 async function runUseCommand(toolInput: string | undefined, dryRun: boolean) {
-  const config = loadConfig(process.cwd(), console);
+  const config = readConfig();
   let toolKey = resolveToolFromInput(toolInput, config);
 
   if (!toolKey) {
@@ -208,7 +225,7 @@ async function runUseCommand(toolInput: string | undefined, dryRun: boolean) {
 }
 
 async function runYoloCommand(toolInput: string, dryRun: boolean) {
-  const config = loadConfig(process.cwd(), console);
+  const config = readConfig();
   const toolKey = requireToolKey(normalizeToolKey(toolInput));
 
   const ready = await ensureInstalled(toolKey, dryRun);
