@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
@@ -23,6 +24,8 @@ import {
   formatShellCommand,
   selectYoloFlag,
 } from "./core.js";
+
+const { version } = createRequire(import.meta.url)("../../package.json");
 
 // Windows looks in the current folder before PATH, so a cloned project could
 // bring its own "claude.cmd". Nothing found through the current folder counts.
@@ -250,7 +253,7 @@ program
   .description(
     "One CLI to run Codex, Claude Code, Gemini, Aider, Amp, or Qwen (and install if missing).",
   )
-  .version("0.2.0")
+  .version(version)
   .option("--dry-run", "Print commands without executing them");
 
 const useCommand = new Command("use")
