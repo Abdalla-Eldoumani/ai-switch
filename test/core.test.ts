@@ -48,12 +48,12 @@ describe("selectYoloFlag", () => {
   it("prefers the first known YOLO flag for each tool", () => {
     expect(selectYoloFlag(TOOLS.codex)).toBe("--yolo");
     expect(selectYoloFlag(TOOLS.claude)).toBe("--dangerously-skip-permissions");
-    expect(selectYoloFlag(TOOLS.gemini)).toBe("--yolomode");
+    expect(selectYoloFlag(TOOLS.gemini)).toBe("--yolo");
     expect(selectYoloFlag(TOOLS.qwen)).toBe("--yolo");
   });
 
-  it("returns undefined for tools without YOLO flags", () => {
-    expect(selectYoloFlag(TOOLS.aider)).toBeUndefined();
+  it("returns the always-yes flag for aider", () => {
+    expect(selectYoloFlag(TOOLS.aider)).toBe("--yes-always");
   });
 
   it("returns the allow-all flag for amp", () => {
@@ -174,7 +174,7 @@ describe("getToolDefinition", () => {
   it("returns metadata for new tools", () => {
     expect(getToolDefinition("aider").pretty).toBe("Aider");
     expect(getToolDefinition("aider").bin).toBe("aider");
-    expect(getToolDefinition("amp").pretty).toBe("Sourcegraph Amp");
+    expect(getToolDefinition("amp").pretty).toBe("Amp");
     expect(getToolDefinition("amp").bin).toBe("amp");
     expect(getToolDefinition("qwen").pretty).toBe("Qwen Code");
     expect(getToolDefinition("qwen").bin).toBe("qwen");
@@ -190,8 +190,8 @@ describe("getInstallerChoices", () => {
         value: "npm install -g @openai/codex",
       },
       {
-        name: "brew: brew install codex",
-        value: "brew install codex",
+        name: "brew: brew install --cask codex",
+        value: "brew install --cask codex",
       },
       { name: "Cancel", value: "" },
     ]);
@@ -242,7 +242,7 @@ describe("formatShellCommand", () => {
 
   it("quotes arguments with spaces or quotes", () => {
     const command = formatShellCommand("codex", ["--model", "space value", "mix'ed"]);
-    expect(command).toBe("codex --model 'space value' 'mix'\''ed'");
+    expect(command).toBe("codex --model 'space value' 'mix'\\''ed'");
   });
 
   it("quotes empty arguments", () => {
