@@ -15,13 +15,10 @@ It shows the command before it runs it. With `--dry-run` it stops there, so that
 You need Node 20 or newer.
 
 ```bash
-git clone https://github.com/Abdalla-Eldoumani/ai-switch.git
-cd ai-switch
-npm install
-npm link
+npm install -g ai-switch
 ```
 
-`npm link` puts `ai` on your PATH. The version on npm is older, and it installs the wrong packages for Qwen and Amp.
+That puts `ai` on your PATH. If you have a version older than 0.3.0, update it, because the old ones install the wrong packages for Qwen and Amp.
 
 ## Use
 
